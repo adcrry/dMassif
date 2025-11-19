@@ -217,7 +217,7 @@ class PairData(Data):
         self.rand_rot1 = rand_rot1
         self.rand_rot2 = rand_rot2
 
-    def __inc__(self, key, value):
+    def __inc__(self, key, value, *args, **kwargs):
         if key == "face_p1":
             return self.xyz_p1.size(0)
         if key == "face_p2":
@@ -225,7 +225,7 @@ class PairData(Data):
         else:
             return super(PairData, self).__inc__(key, value)
 
-    def __cat_dim__(self, key, value):
+    def __cat_dim__(self, key, value, *args, **kwargs):
         if ("index" in key) or ("face" in key):
             return 1
         else:
@@ -275,7 +275,7 @@ class ProteinPairsSurfaces(InMemoryDataset):
         self.ppi = ppi
         super(ProteinPairsSurfaces, self).__init__(root, transform, pre_transform)
         path = self.processed_paths[0] if train else self.processed_paths[1]
-        self.data, self.slices = torch.load(path)
+        self.data, self.slices = torch.load(path, weights_only=False)
 
     @property
     def raw_file_names(self):

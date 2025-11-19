@@ -160,7 +160,7 @@ def soft_distances(x, y, batch_x, batch_y, smoothness=0.01, atomtypes=None):
     if atomtypes is not None:
         # Turn the one-hot encoding "atomtypes" into a vector of diameters "smoothness_i":
         # (N, 6)  -> (N, 1, 1)  (There are 6 atom types)
-        atomic_radii = torch.cuda.FloatTensor(
+        atomic_radii = torch.FloatTensor(
             [170, 110, 152, 155, 180, 190], device=x.device
         )
         atomic_radii = atomic_radii / atomic_radii.min()
@@ -541,7 +541,7 @@ def curvatures(
 
         # (minus) Shape operator, i.e. the differential of the Gauss map:
         # = (PPt^-1 @ PQt) : simple estimation through linear regression
-        S = torch.solve(PQt, PPt).solution
+        S = torch.linalg.solve(PQt, PPt)
         a, b, c, d = S[:, 0, 0], S[:, 0, 1], S[:, 1, 0], S[:, 1, 1]  # (N,)
 
         # Normalization

@@ -17,8 +17,8 @@ def process_single(protein_pair, chain_idx=1):
     """Turn the PyG data object into a dict."""
 
     P = {}
-    with_mesh = "face_p1" in protein_pair.keys
-    preprocessed = "gen_xyz_p1" in protein_pair.keys
+    with_mesh = "face_p1" in protein_pair.keys()
+    preprocessed = "gen_xyz_p1" in protein_pair.keys()
 
     if chain_idx == 1:
         # Ground truth labels are available on mesh vertices:
@@ -122,14 +122,14 @@ def project_iface_labels(P, threshold=2.0):
 
 def process(args, protein_pair, net):
     P1 = process_single(protein_pair, chain_idx=1)
-    if not "gen_xyz_p1" in protein_pair.keys:
+    if not "gen_xyz_p1" in protein_pair.keys():
         net.preprocess_surface(P1)
         #if P1["mesh_labels"] is not None:
         #    project_iface_labels(P1)
     P2 = None
     if not args.single_protein:
         P2 = process_single(protein_pair, chain_idx=2)
-        if not "gen_xyz_p2" in protein_pair.keys:
+        if not "gen_xyz_p2" in protein_pair.keys():
             net.preprocess_surface(P2)
             #if P2["mesh_labels"] is not None:
             #    project_iface_labels(P2)
@@ -193,6 +193,9 @@ def compute_loss(args, P1, P2, n_points_sample=16):
         neg_labels = torch.zeros_like(neg_preds)
 
     else:
+        print(type(P1))
+        print(P1)
+        print(P1.keys())
         pos_preds = P1["iface_preds"][P1["labels"] == 1]
         pos_labels = P1["labels"][P1["labels"] == 1]
         neg_preds = P1["iface_preds"][P1["labels"] == 0]
@@ -281,14 +284,14 @@ def iterate(
             optimizer.zero_grad()
 
         # Generate the surface:
-        torch.cuda.synchronize()
+        #torch.cuda.synchronize()
         surface_time = time.time()
         P1_batch, P2_batch = process(args, protein_pair, net)
-        torch.cuda.synchronize()
+        #torch.cuda.synchronize()
         surface_time = time.time() - surface_time
 
         for protein_it in range(protein_batch_size):
-            torch.cuda.synchronize()
+            #torch.cuda.synchronize()
             iteration_time = time.time()
 
             P1 = extract_single(P1_batch, protein_it)
@@ -322,10 +325,10 @@ def iterate(
                     P2["rand_rot"] = torch.eye(3, device=P2["xyz"].device)
                     P2["atom_center"] = torch.zeros((1, 3), device=P2["xyz"].device)
                     
-            torch.cuda.synchronize()
+            #torch.cuda.synchronize()
             prediction_time = time.time()
             outputs = net(P1, P2)
-            torch.cuda.synchronize()
+            #torch.cuda.synchronize()
             prediction_time = time.time() - prediction_time
 
             P1 = outputs["P1"]
@@ -343,11 +346,11 @@ def iterate(
 
             # Compute the gradient, update the model weights:
             if not test:
-                torch.cuda.synchronize()
+                #torch.cuda.synchronize()
                 back_time = time.time()
                 loss.backward()
                 optimizer.step()
-                torch.cuda.synchronize()
+                #torch.cuda.synchronize()
                 back_time = time.time() - back_time
 
             if it == protein_it == 0 and not test:
@@ -405,7 +408,7 @@ def iterate(
                     **{"R_values/" + k: v for k, v in R_values.items()},
                 )
             )
-            torch.cuda.synchronize()
+            #torch.cuda.synchronize()
             iteration_time = time.time() - iteration_time
 
     # Turn a list of dicts into a dict of lists:

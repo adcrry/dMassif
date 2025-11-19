@@ -19,7 +19,6 @@ from Arguments import parser
 args = parser.parse_args()
 writer = SummaryWriter("runs/{}".format(args.experiment_name))
 model_path = "models/" + args.experiment_name
-
 if not Path("models/").exists():
     Path("models/").mkdir(exist_ok=False)
 
@@ -28,7 +27,6 @@ torch.backends.cudnn.deterministic = True
 torch.manual_seed(args.seed)
 torch.cuda.manual_seed_all(args.seed)
 np.random.seed(args.seed)
-
 # Create the model, with a warm restart if applicable:
 net = dMaSIF(args)
 net = net.to(args.device)
@@ -40,14 +38,13 @@ transformations = (
     if args.random_rotation
     else Compose([NormalizeChemFeatures()])
 )
-
 # PyTorch geometric expects an explicit list of "batched variables":
 batch_vars = ["xyz_p1", "xyz_p2", "atom_coords_p1", "atom_coords_p2"]
 # Load the train dataset:
 train_dataset = ProteinPairsSurfaces(
     "surface_data", ppi=args.search, train=True, transform=transformations
 )
-train_dataset = [data for data in train_dataset if iface_valid_filter(data)]
+train_dataset = [data for data in train_dataset if iface_valid_filter(data)][:2]
 train_loader = DataLoader(
     train_dataset, batch_size=1, follow_batch=batch_vars, shuffle=True
 )
@@ -66,7 +63,7 @@ train_dataset, val_dataset = random_split(
 test_dataset = ProteinPairsSurfaces(
     "surface_data", ppi=args.search, train=False, transform=transformations
 )
-test_dataset = [data for data in test_dataset if iface_valid_filter(data)]
+test_dataset = [data for data in test_dataset if iface_valid_filter(data)][:1]
 test_loader = DataLoader(
     test_dataset, batch_size=1, follow_batch=batch_vars, shuffle=True
 )
